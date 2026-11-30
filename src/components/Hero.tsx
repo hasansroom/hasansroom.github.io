@@ -11,9 +11,35 @@ export const Hero: React.FC<HeroProps> = ({ theme }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [coords, setCoords] = useState({ x: 50, y: 35 });
   const [isHovering, setIsHovering] = useState(false);
-  const [isTouchHolding, setIsTouchHolding] = useState(false);
+  const [isDesktopPointer, setIsDesktopPointer] = useState(false);
+  const [isMobileRevealed, setIsMobileRevealed] = useState(false);
   const [isNameHovered, setIsNameHovered] = useState(false);
   const touchTimerRef = useRef<number | null>(null);
+  const mobileRevealTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    const checkPointer = () => {
+      setIsDesktopPointer(window.matchMedia('(hover: hover) and (pointer: fine)').matches);
+    };
+    checkPointer();
+    window.addEventListener('resize', checkPointer);
+    return () => window.removeEventListener('resize', checkPointer);
+  }, []);
+
+  const handleMobileToggleReveal = () => {
+    if (isDesktopPointer) return;
+    sound.playClick();
+    setIsMobileRevealed((prev) => {
+      const next = !prev;
+      if (mobileRevealTimerRef.current) clearTimeout(mobileRevealTimerRef.current);
+      if (next) {
+        mobileRevealTimerRef.current = window.setTimeout(() => {
+          setIsMobileRevealed(false);
+        }, 3500);
+      }
+      return next;
+    });
+  };
 
   const handleNameTouch = () => {
     setIsNameHovered(true);
@@ -58,14 +84,8 @@ export const Hero: React.FC<HeroProps> = ({ theme }) => {
     return () => clearTimeout(timeout);
   }, [displayedText, isDeleting, roleIndex]);
 
-  // Desktop fine-pointer detection to prevent touchscreens from triggering sticky hover
-  const hasFinePointer = () => {
-    if (typeof window === 'undefined') return false;
-    return window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-  };
-
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!hasFinePointer()) return;
+    if (!isDesktopPointer) return;
     if (!containerRef.current) return;
     const rect = containerRef.current.getBoundingClientRect();
     const x = ((e.clientX - rect.left) / rect.width) * 100;
@@ -74,22 +94,12 @@ export const Hero: React.FC<HeroProps> = ({ theme }) => {
   };
 
   const handleMouseEnter = () => {
-    if (hasFinePointer()) {
+    if (isDesktopPointer) {
       setIsHovering(true);
     }
   };
 
   const handleMouseLeave = () => {
-    setIsHovering(false);
-  };
-
-  const handleTouchStart = () => {
-    setIsHovering(false);
-    setIsTouchHolding(true);
-  };
-
-  const handleTouchEnd = () => {
-    setIsTouchHolding(false);
     setIsHovering(false);
   };
 
@@ -249,10 +259,8 @@ export const Hero: React.FC<HeroProps> = ({ theme }) => {
               onMouseMove={handleMouseMove}
               onMouseEnter={handleMouseEnter}
               onMouseLeave={handleMouseLeave}
-              onTouchStart={handleTouchStart}
-              onTouchEnd={handleTouchEnd}
-              onTouchCancel={handleTouchEnd}
-              className="relative w-full max-w-sm sm:max-w-md lg:max-w-lg aspect-[4/5] cursor-crosshair group flex items-end justify-center select-none z-10"
+              onClick={handleMobileToggleReveal}
+              className="relative w-full max-w-sm sm:max-w-md lg:max-w-lg aspect-[4/5] cursor-pointer sm:cursor-crosshair group flex items-end justify-center select-none z-10"
             >
               {/* Masked Portrait Container: Soft bottom fade only applies to the portrait images, NOT the badge */}
               <div 
@@ -264,31 +272,28 @@ export const Hero: React.FC<HeroProps> = ({ theme }) => {
               >
                 {theme === 'dark' ? (
                   <>
-                    {/* Layer 1: Dark Silhouette Base with 3D soft curved blending */}
+                    {/* Layer 1: Dark Mystery Silhouette Base */}
                     <img
                       src="/assets/portrait/hasan-portrait-silhouette.png"
                       alt="Hasan Silhouette"
-                      className="w-full h-full object-contain filter contrast-125 select-none pointer-events-none drop-shadow-[0_20px_45px_rgba(0,0,0,0.85)]"
+                      className="w-full h-full object-contain select-none pointer-events-none"
                     />
 
-                    {/* Layer 2: True Color Face - Instant full reveal while holding finger on mobile, spotlight torch on desktop hover */}
+                    {/* Layer 2: True Color Face - Instant silky-smooth opacity on mobile tap, spotlight torch on desktop hover */}
                     <img
                       src="/assets/portrait/hasan-portrait-cutout.png"
                       alt={siteContent.config.owner}
-                      className="absolute inset-0 w-full h-full object-contain select-none pointer-events-none filter contrast-110"
+                      className="absolute inset-0 w-full h-full object-contain select-none pointer-events-none"
                       style={{
-                        WebkitMaskImage: isTouchHolding
-                          ? 'radial-gradient(circle at center, black 100%, black 100%)'
-                          : isHovering 
-                            ? `radial-gradient(150px circle at ${coords.x}% ${coords.y}%, black 25%, rgba(0,0,0,0.4) 65%, transparent 85%)`
-                            : `radial-gradient(0px circle at 50% 50%, transparent 0%, transparent 100%)`,
-                        maskImage: isTouchHolding
-                          ? 'radial-gradient(circle at center, black 100%, black 100%)'
-                          : isHovering
-                            ? `radial-gradient(150px circle at ${coords.x}% ${coords.y}%, black 25%, rgba(0,0,0,0.4) 65%, transparent 85%)`
-                            : `radial-gradient(0px circle at 50% 50%, transparent 0%, transparent 100%)`,
-                        opacity: isTouchHolding || isHovering ? 1 : 0,
-                        transition: isTouchHolding ? 'opacity 0.12s ease' : 'mask-image 0.15s ease, opacity 0.2s ease',
+                        opacity: isDesktopPointer ? (isHovering ? 1 : 0) : (isMobileRevealed ? 1 : 0),
+                        transition: 'opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1)',
+                        willChange: 'opacity',
+                        ...(isDesktopPointer && isHovering
+                          ? {
+                              WebkitMaskImage: `radial-gradient(150px circle at ${coords.x}% ${coords.y}%, black 25%, rgba(0,0,0,0.4) 65%, transparent 85%)`,
+                              maskImage: `radial-gradient(150px circle at ${coords.x}% ${coords.y}%, black 25%, rgba(0,0,0,0.4) 65%, transparent 85%)`,
+                            }
+                          : {}),
                       }}
                     />
                   </>
@@ -302,15 +307,15 @@ export const Hero: React.FC<HeroProps> = ({ theme }) => {
                 )}
               </div>
 
-              {/* Crisp, high-contrast, glowing 'Hold finger to reveal face' badge (completely outside image mask) */}
-              {theme === 'dark' && !isHovering && !isTouchHolding && (
+              {/* Crisp, high-contrast, glowing 'Tap / Hover to reveal face' badge (completely outside image mask) */}
+              {theme === 'dark' && !isHovering && !isMobileRevealed && (
                 <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-full bg-[#0D091A]/95 backdrop-blur-xl border border-[#F1F95A]/70 shadow-[0_0_24px_rgba(241,249,90,0.3),0_6px_16px_rgba(0,0,0,0.9)] pointer-events-none whitespace-nowrap transition-all duration-300">
                   <span className="relative flex h-2 w-2">
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#F1F95A] opacity-80" />
                     <span className="relative inline-flex rounded-full h-2 w-2 bg-[#F1F95A]" />
                   </span>
                   <span className="text-[10px] sm:text-xs font-mono font-bold tracking-wider text-[#F1F95A] uppercase">
-                    <span className="sm:hidden">Hold finger to reveal face</span>
+                    <span className="sm:hidden">Tap to reveal face</span>
                     <span className="hidden sm:inline">Hover to reveal face</span>
                   </span>
                 </div>

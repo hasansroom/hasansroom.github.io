@@ -23,8 +23,23 @@ export function App() {
   const [selectedEvent, setSelectedEvent] = useState<EventItem | null>(null);
   const [customAvatarBubble, setCustomAvatarBubble] = useState<{ message: string; subtext?: string } | null>(null);
   const [showPreloader, setShowPreloader] = useState(true);
+  const [isDesktop, setIsDesktop] = useState(false);
 
   const lenisRef = useRef<Lenis | null>(null);
+
+  // Detect physical desktop mouse pointer (prevents heavy WebGL cursor shaders from mounting on iPhones/touchscreens)
+  useEffect(() => {
+    const updateDesktop = () => {
+      setIsDesktop(
+        typeof window !== 'undefined' &&
+        window.innerWidth >= 768 &&
+        window.matchMedia('(hover: hover) and (pointer: fine)').matches
+      );
+    };
+    updateDesktop();
+    window.addEventListener('resize', updateDesktop);
+    return () => window.removeEventListener('resize', updateDesktop);
+  }, []);
 
   // Subscribe to background music playback state
   useEffect(() => {
@@ -211,8 +226,8 @@ export function App() {
       {/* Interactive Water Ripples (Strictly Light Mode Only on the Blue & White Sky Background) */}
       <WaterRipples theme={theme} />
 
-      {/* Fluid Smoky GhostCursor Trail (Strictly dark mode desktop only; touch screens have no cursor and WebGL postprocessing causes mobile compositor flicker) */}
-      {theme === 'dark' && (
+      {/* Fluid Smoky GhostCursor Trail (Strictly dark mode desktop with mouse only; never mounted on iPhones/touch screens) */}
+      {theme === 'dark' && isDesktop && (
         <div className="hidden md:block pointer-events-none">
           <GhostCursor
             color="#B19EEF"
