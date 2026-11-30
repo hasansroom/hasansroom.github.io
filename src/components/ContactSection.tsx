@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Mail, Check, Copy, FileText, ArrowUpRight, Send, User } from 'lucide-react';
+import { Mail, Check, Copy, FileText, ArrowUpRight, Send, User, Loader2 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { siteContent } from '../data/content';
 import { sound } from '../utils/audio';
@@ -18,7 +18,9 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ theme = 'dark' }
   const [message, setMessage] = useState('');
   const [experienceRating, setExperienceRating] = useState<number>(4.5);
   const [ratingLabel, setRatingLabel] = useState<string>('🤩 Exceptional / Happy');
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [sent, setSent] = useState(false);
+  const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
 
   const contactLinks = siteContent.config.contact;
   const directEmail = contactLinks[0].label;
@@ -37,33 +39,69 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ theme = 'dark' }
     });
   };
 
-  const handleSendInquiry = (e: React.FormEvent) => {
+  const handleSendInquiry = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!message.trim()) return;
+    if (!message.trim() || isSubmitting) return;
 
-    sound.playStamp();
-    confetti({
-      particleCount: 35,
-      spread: 70,
-      origin: { y: 0.7 },
-      colors: ['#FF5555', '#5332C9', '#F1F95A', '#FFFFFF'],
-    });
+    setIsSubmitting(true);
+    setSubmitStatus('idle');
 
-    const subject = encodeURIComponent(`Triage Inquiry from ${name || 'Prospective Partner'}`);
-    const body = encodeURIComponent(
-      `Sender Name: ${name}\nSender Email: ${inquiryEmail}\nExperience Rating: ${experienceRating.toFixed(1)}/5.0 (${ratingLabel})\n\nMessage:\n${message}`
-    );
-    window.location.href = `mailto:${directEmail}?subject=${subject}&body=${body}`;
+    try {
+      const response = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          access_key: '0df5431a-f714-4bfe-9d86-11d046c9f312',
+          name: name,
+          email: inquiryEmail,
+          message: message,
+          experience_rating: `${experienceRating.toFixed(1)}/5.0 (${ratingLabel})`,
+          subject: `Fast Dispatch Inquiry from ${name || 'Prospective Partner'}`,
+          from_name: `${name || 'Portfolio Visitor'} via Hasan's Triage Room`,
+        }),
+      });
 
-    setSent(true);
-    setTimeout(() => {
-      setName('');
-      setInquiryEmail('');
-      setMessage('');
-      setExperienceRating(4.5);
-      setRatingLabel('🤩 Exceptional / Happy');
-      setSent(false);
-    }, 4000);
+      const data = await response.json();
+
+      if (data.success) {
+        sound.playStamp();
+        confetti({
+          particleCount: 45,
+          spread: 75,
+          origin: { y: 0.7 },
+          colors: ['#FF5555', '#5332C9', '#F1F95A', '#FFFFFF'],
+        });
+
+        setSent(true);
+        setSubmitStatus('success');
+        setName('');
+        setInquiryEmail('');
+        setMessage('');
+        setExperienceRating(4.5);
+        setRatingLabel('🤩 Exceptional / Happy');
+
+        setTimeout(() => {
+          setSent(false);
+          setSubmitStatus('idle');
+        }, 6000);
+      } else {
+        throw new Error(data.message || 'Submission failed');
+      }
+    } catch (err) {
+      console.error('Submission error:', err);
+      setSubmitStatus('error');
+      // Graceful fallback to mail client if network drops
+      const subject = encodeURIComponent(`Triage Inquiry from ${name || 'Prospective Partner'}`);
+      const body = encodeURIComponent(
+        `Sender Name: ${name}\nSender Email: ${inquiryEmail}\nExperience Rating: ${experienceRating.toFixed(1)}/5.0 (${ratingLabel})\n\nMessage:\n${message}`
+      );
+      window.location.href = `mailto:${directEmail}?subject=${subject}&body=${body}`;
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const accentColor = theme === 'dark' ? '#F1F95A' : '#FF5555';
@@ -230,22 +268,43 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ theme = 'dark' }
               theme={theme}
             />
 
-            <button
-              type="submit"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#5332C9] text-white hover:bg-[#4323b0] font-bold text-xs transition-all shadow-md cursor-pointer"
-            >
-              {sent ? (
-                <>
-                  <Check size={14} className="text-[#FF5555] dark:text-[#F1F95A]" />
-                  <span>Message Dispatched!</span>
-                </>
-              ) : (
-                <>
-                  <Send size={14} />
-                  <span>Send Inquiry to Hasan</span>
-                </>
+            <div className="flex flex-col sm:flex-row sm:items-center gap-3 pt-2">
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#5332C9] hover:bg-[#4323b0] disabled:opacity-75 disabled:cursor-not-allowed text-white font-bold text-xs transition-all shadow-md cursor-pointer shrink-0"
+              >
+                {isSubmitting ? (
+                  <>
+                    <Loader2 size={14} className="animate-spin text-[#F1F95A]" />
+                    <span>Dispatching Inquiry...</span>
+                  </>
+                ) : sent ? (
+                  <>
+                    <Check size={14} className="text-[#F1F95A] dark:text-[#F1F95A]" />
+                    <span>Inquiry Dispatched!</span>
+                  </>
+                ) : (
+                  <>
+                    <Send size={14} />
+                    <span>Send Inquiry to Hasan</span>
+                  </>
+                )}
+              </button>
+
+              {sent && (
+                <div className="flex items-center gap-2 text-xs font-mono font-semibold text-emerald-600 dark:text-emerald-400">
+                  <Check size={14} />
+                  <span>Delivered to Hasan's inbox · We'll get back to you shortly!</span>
+                </div>
               )}
-            </button>
+
+              {submitStatus === 'error' && (
+                <div className="text-xs font-mono text-[#FF5555]">
+                  Opening your email client as fallback...
+                </div>
+              )}
+            </div>
           </form>
         </div>
 
