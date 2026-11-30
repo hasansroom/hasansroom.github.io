@@ -243,14 +243,13 @@ export const Hero: React.FC<HeroProps> = ({ theme }) => {
 
           {/* Right Column (45%): Studioform Face Reveal with 3D Curved Edge Blending */}
           <div className="lg:col-span-5 relative flex justify-center items-center mt-6 lg:mt-0">
-            {/* Ambient 3D Rim & Atmospheric Depth Diffusion */}
+            {/* Ambient 3D Rim & Atmospheric Depth Diffusion (Zero CPU convolution blur) */}
             <div 
               className="absolute w-[85%] h-[85%] rounded-full pointer-events-none transition-all duration-700 -z-0"
               style={{
                 background: theme === 'dark'
-                  ? 'radial-gradient(ellipse at center, rgba(83, 50, 201, 0.28) 0%, rgba(143, 120, 240, 0.12) 42%, transparent 72%)'
-                  : 'radial-gradient(ellipse at center, rgba(56, 189, 248, 0.35) 0%, rgba(147, 197, 253, 0.16) 48%, transparent 75%)',
-                filter: 'blur(45px)',
+                  ? 'radial-gradient(ellipse at center, rgba(83, 50, 201, 0.25) 0%, rgba(143, 120, 240, 0.08) 45%, transparent 70%)'
+                  : 'radial-gradient(ellipse at center, rgba(56, 189, 248, 0.30) 0%, rgba(147, 197, 253, 0.10) 48%, transparent 72%)',
               }}
             />
 
@@ -260,16 +259,10 @@ export const Hero: React.FC<HeroProps> = ({ theme }) => {
               onMouseEnter={handleMouseEnter}
               onMouseLeave={handleMouseLeave}
               onClick={handleMobileToggleReveal}
-              className="relative w-full max-w-sm sm:max-w-md lg:max-w-lg aspect-[4/5] cursor-pointer sm:cursor-crosshair group flex items-end justify-center select-none z-10"
+              className="relative w-full max-w-sm sm:max-w-md lg:max-w-lg aspect-[4/5] sm:cursor-crosshair group flex items-end justify-center select-none z-10"
             >
-              {/* Masked Portrait Container: Soft bottom fade only applies to the portrait images, NOT the badge */}
-              <div 
-                className="relative w-full h-full flex items-end justify-center"
-                style={{
-                  maskImage: 'linear-gradient(to bottom, black 0%, black 80%, transparent 98%)',
-                  WebkitMaskImage: 'linear-gradient(to bottom, black 0%, black 80%, transparent 98%)',
-                }}
-              >
+              {/* Portrait Container: 100% GPU-accelerated rendering, NO CPU mask-image bottlenecks */}
+              <div className="relative w-full h-full flex items-end justify-center overflow-hidden">
                 {theme === 'dark' ? (
                   <>
                     {/* Layer 1: Dark Mystery Silhouette Base */}
@@ -287,7 +280,6 @@ export const Hero: React.FC<HeroProps> = ({ theme }) => {
                       style={{
                         opacity: isDesktopPointer ? (isHovering ? 1 : 0) : (isMobileRevealed ? 1 : 0),
                         transition: 'opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1)',
-                        willChange: 'opacity',
                         ...(isDesktopPointer && isHovering
                           ? {
                               WebkitMaskImage: `radial-gradient(150px circle at ${coords.x}% ${coords.y}%, black 25%, rgba(0,0,0,0.4) 65%, transparent 85%)`,
@@ -302,18 +294,25 @@ export const Hero: React.FC<HeroProps> = ({ theme }) => {
                   <img
                     src="/assets/portrait/hasan-portrait-cutout.png"
                     alt={siteContent.config.owner}
-                    className="w-full h-full object-contain filter contrast-105 drop-shadow-[0_20px_45px_rgba(83,50,201,0.18)] select-none"
+                    className="w-full h-full object-contain select-none pointer-events-none"
                   />
                 )}
+
+                {/* Smooth bottom edge blend - 100% GPU gradient overlay (Zero CPU mask overhead on iOS Safari) */}
+                <div 
+                  className="absolute bottom-0 left-0 right-0 h-16 pointer-events-none"
+                  style={{
+                    background: theme === 'dark'
+                      ? 'linear-gradient(to bottom, transparent 0%, #121214 95%)'
+                      : 'linear-gradient(to bottom, transparent 0%, #F4F8FD 95%)'
+                  }}
+                />
               </div>
 
-              {/* Crisp, high-contrast, glowing 'Tap / Hover to reveal face' badge (completely outside image mask) */}
+              {/* Crisp, high-contrast, glowing 'Tap / Hover to reveal face' badge (Solid GPU background, 0 compositor repaints) */}
               {theme === 'dark' && !isHovering && !isMobileRevealed && (
-                <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-full bg-[#0D091A]/95 backdrop-blur-xl border border-[#F1F95A]/70 shadow-[0_0_24px_rgba(241,249,90,0.3),0_6px_16px_rgba(0,0,0,0.9)] pointer-events-none whitespace-nowrap transition-all duration-300">
-                  <span className="relative flex h-2 w-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#F1F95A] opacity-80" />
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-[#F1F95A]" />
-                  </span>
+                <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-full bg-[#1B1B20] border border-[#F1F95A]/60 shadow-[0_4px_16px_rgba(0,0,0,0.6)] pointer-events-none whitespace-nowrap">
+                  <span className="w-2 h-2 rounded-full bg-[#F1F95A]" />
                   <span className="text-[10px] sm:text-xs font-mono font-bold tracking-wider text-[#F1F95A] uppercase">
                     <span className="sm:hidden">Tap to reveal face</span>
                     <span className="hidden sm:inline">Hover to reveal face</span>

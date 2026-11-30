@@ -36,8 +36,10 @@ export const SkyAtmosphere: React.FC<SkyAtmosphereProps> = ({ theme }) => {
       cloudImgs.push(img);
     });
 
-    // Night stars (lightweight, zero overhead)
-    const stars = Array.from({ length: 75 }, () => ({
+    // Night stars (lightweight, scaled by device screen budget)
+    const isMobile = window.innerWidth < 768;
+    const starCount = isMobile ? 24 : 75;
+    const stars = Array.from({ length: starCount }, () => ({
       x: Math.random() * width,
       y: Math.random() * height,
       radius: Math.random() * 1.4 + 0.4,
