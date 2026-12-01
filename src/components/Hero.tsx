@@ -230,8 +230,7 @@ export const Hero: React.FC<HeroProps> = ({ theme }) => {
 
               <a
                 href="/assets/Hasan_CV.pdf"
-                target="_blank"
-                rel="noreferrer"
+                download="Mohammad_Hasan_CV.pdf"
                 onClick={() => sound.playClick()}
                 className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white/60 dark:bg-[var(--surface)] text-slate-800 dark:text-[var(--text)] border border-white/80 dark:border-[var(--border)] hover:border-[#5332C9] font-medium text-sm transition-all shadow-xs cursor-pointer backdrop-blur-md text-center"
               >

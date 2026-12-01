@@ -312,8 +312,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ theme = 'dark' }
         <div className="flex flex-wrap items-center gap-4 pt-6 border-t border-slate-200/60 dark:border-[var(--border)]">
           <a
             href="/assets/Hasan_CV.pdf"
-            target="_blank"
-            rel="noreferrer"
+            download="Mohammad_Hasan_CV.pdf"
             onClick={() => sound.playClick()}
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-mono font-bold transition-all shadow-md cursor-pointer"
             style={{
