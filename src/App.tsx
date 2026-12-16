@@ -8,12 +8,13 @@ import { ToolkitSection } from './components/ToolkitSection';
 import { FieldExperiencesSection } from './components/FieldExperiencesSection';
 import { ContactSection } from './components/ContactSection';
 import { EventModal } from './components/EventModal';
+import { ProjectModal } from './components/ProjectModal';
 import { AvatarCompanion } from './components/AvatarCompanion';
 import { SkyAtmosphere } from './components/SkyAtmosphere';
 import { WaterRipples } from './components/WaterRipples';
 import { GhostCursor } from './components/GhostCursor';
 import { Preloader } from './components/Preloader';
-import type { EventItem } from './types';
+import type { EventItem, Project } from './types';
 import { sound } from './utils/audio';
 
 export function App() {
@@ -21,6 +22,7 @@ export function App() {
   const [isMusicPlaying, setIsMusicPlaying] = useState(sound.getIsMusicPlaying());
   const [currentSection, setCurrentSection] = useState('hero');
   const [selectedEvent, setSelectedEvent] = useState<EventItem | null>(null);
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [customAvatarBubble, setCustomAvatarBubble] = useState<{ message: string; subtext?: string } | null>(null);
   const [showPreloader, setShowPreloader] = useState(true);
   const [isDesktop, setIsDesktop] = useState(false);
@@ -70,9 +72,9 @@ export function App() {
     }
   }, [showPreloader]);
 
-  // Lock body scroll and pause smooth scroll whenever an inspection modal (EventModal) is open
+  // Lock body scroll and pause smooth scroll whenever an inspection modal (EventModal / ProjectModal) is open
   useEffect(() => {
-    if (selectedEvent) {
+    if (selectedEvent || selectedProject) {
       if (lenisRef.current) {
         lenisRef.current.stop();
       }
@@ -89,7 +91,7 @@ export function App() {
         }
       };
     }
-  }, [selectedEvent, showPreloader]);
+  }, [selectedEvent, selectedProject, showPreloader]);
 
   // Initialize Lenis Smooth Scroll
   useEffect(() => {
@@ -256,8 +258,8 @@ export function App() {
         {/* Diagnose: How I Think */}
         <DiagnoseSection theme={theme} />
 
-        {/* Cases Archive: TriageSphere & Novellier */}
-        <CasesSection theme={theme} />
+        {/* Cases Archive: TriageSphere, AUREVÉ & Novellier */}
+        <CasesSection theme={theme} onOpenProject={(project) => setSelectedProject(project)} />
 
         {/* Field Experiences: Flex App Operations, Rise Above All, ICPC, IT Club */}
         <FieldExperiencesSection theme={theme} onOpenEvent={(event) => setSelectedEvent(event)} />
@@ -274,6 +276,13 @@ export function App() {
         event={selectedEvent}
         onClose={() => setSelectedEvent(null)}
         onAvatarSpeak={handleAvatarSpeak}
+      />
+
+      {/* Project Architecture & Case Study Modal */}
+      <ProjectModal
+        project={selectedProject}
+        theme={theme}
+        onClose={() => setSelectedProject(null)}
       />
 
       {/* 3D Animated Avatar Companion */}

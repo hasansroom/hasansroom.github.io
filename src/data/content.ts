@@ -172,7 +172,65 @@ const projects: Project[] = [
     order:    1,
   },
 
-  // ── FLAGSHIP 2 — Novellier ─────────────────────────────────
+  // ── FLAGSHIP 2 — AUREVÉ ────────────────────────────────────
+  {
+    id:          'aureve',
+    title:       'AUREVÉ',
+    subtitle:    'The Malaysian Gift Atelier · Gifting & AI Concierge',
+    status:      'RESOLVED',
+    statusLabel: 'LIVE',
+    badgeText:   'University Project',
+    category:    'ECOMMERCE',
+    summary:
+      'An investor-ready personalized luxury gifting platform built for Malaysia—uniting Ready-Made Collections, a Budget-Smart Custom Box Builder, and Mira AI concierge in MYR.',
+    description:
+      `AUREVÉ ("Aw-reh-vay") is a technology-based luxury gifting platform engineered for young adults in Malaysia so buyers can compose and send a complete gift box online in under three minutes—solving scattered multi-shop buying, surprise add-on pricing, and slow manual Instagram DMs.
+
+      At the core is a 7-step Budget-Aware Gift Builder with an active RM 100–RM 1,500 slider that filters out over-budget products by default while enforcing server-side MYR totals, weight, and physical box Capacity Units (CU). It pairs seamlessly with Mira—a zero-fabrication AI gifting concierge strictly grounded in live catalog inventory and pricing.
+
+      Built with Next.js + TypeScript and tailored for Malaysia: 5-chapter scroll-scrubbed box storytelling (1080p desktop video & 60-frame WebP canvas on iOS), uncoated price-hidden gift slips, Klang Valley & nationwide zones, and DuitNow QR, Touch 'n Go eWallet, and Maybank checkout flows.`,
+    tags: [
+      { label: 'Next.js + TS',         color: '#5332C9' },
+      { label: 'Mira AI Concierge',    color: '#5332C9' },
+      { label: 'Budget-Smart Builder', color: '#FF5555' },
+      { label: 'Server-Side MYR',      color: '#FF5555' },
+      { label: 'DuitNow & TNG',        color: '#5332C9' },
+      { label: 'University Project',   color: '#FF5555' },
+    ],
+    links: [
+      {
+        label: 'Live Demo',
+        url:   'https://aureve-gifting-platform.vercel.app/',
+        type:  'live',
+      },
+    ],
+    note: {
+      text: 'Created as a university assignment (Next.js + TypeScript functional prototype ready for commercial integration).',
+      icon: '🎓',
+    },
+    modules: {
+      label: '5 Core Platform Pillars:',
+      items: [
+        'Ready-Made Sets',
+        'Budget-Smart Builder',
+        'Mira AI Concierge',
+        'Server-Side CU Fit',
+        'DuitNow QR & TNG',
+      ],
+    },
+    highlights: [
+      'Curated collections cleanly separated across For Her, For Him, Bouquets, Chocolates & Cards',
+      '7-step Budget-Smart Gift Builder (RM 100–1,500) with real-time box capacity (CU) & weight rules',
+      'Zero-fabrication Mira AI concierge grounded strictly in live stock & MYR pricing',
+      '5-chapter scroll-scrubbed box assembly story (1080p video on desktop, 60-frame WebP on mobile)',
+      'Malaysian-first checkout (DuitNow QR, Touch \'n Go, Maybank) with price-hidden gift slips',
+    ],
+    assets:   ['/assets/projects/aureve/'],
+    flagship: true,
+    order:    2,
+  },
+
+  // ── FLAGSHIP 3 — Novellier ─────────────────────────────────
   {
     id:          'novellier',
     title:       'Novellier',
@@ -206,6 +264,16 @@ const projects: Project[] = [
         type:  'coming_soon',
       },
     ],
+    modules: {
+      label: '5 Core Architecture Modules:',
+      items: [
+        'Headless Commerce',
+        'Custom OMS',
+        'CRM Automation',
+        'Analytics Pipeline',
+        'SLA Escalation',
+      ],
+    },
     highlights: [
       'Headless luxury architecture — composable, CMS-agnostic',
       'Custom OMS: real-time inventory reconciliation across warehouse & 3PL',
@@ -215,7 +283,7 @@ const projects: Project[] = [
     ],
     assets:   ['/assets/projects/novellier/'],
     flagship: true,
-    order:    2,
+    order:    3,
   },
 ];
 

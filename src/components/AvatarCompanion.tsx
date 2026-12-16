@@ -35,7 +35,7 @@ export const AvatarCompanion: React.FC<AvatarCompanionProps> = ({
     { msg: "Hi! Welcome to my Triage Room! Let's eliminate some business leaks.", sub: "Hasan is waving hello!" },
     { msg: "Feel free to drag my skill stickers around in the toolbox below!", sub: "Interactive physics canvas" },
     { msg: "All systems operational — 0 SLA breaches reported today!", sub: "ITIL Dual-SLA Architecture" },
-    { msg: "Check out my case studies above to see how I architect automated recovery!", sub: "TriageSphere & Novellier" },
+    { msg: "Check out my case studies above to see how I architect automated recovery!", sub: "TriageSphere, AUREVÉ & Novellier" },
     { msg: "Got an operational bottleneck? Drop me an inquiry in the dispatch box!", sub: "Direct dispatch inbox active" },
   ];
 

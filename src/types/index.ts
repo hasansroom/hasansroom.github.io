@@ -70,12 +70,18 @@ export interface FlagshipNote {
   icon?: string;
 }
 
+export interface ProjectModules {
+  label: string;
+  items: string[];
+}
+
 export interface Project {
   id:          string;
   title:       string;
   subtitle:    string;
   status:      TicketStatus;
   statusLabel: string;
+  badgeText?:  string;
   category:    ProjectCategory;
   summary:     string;
   description: string;
@@ -85,6 +91,7 @@ export interface Project {
   note?:       FlagshipNote;
   assets?:     string[];
   departments?: string[];
+  modules?:    ProjectModules;
   highlights:  string[];
   flagship:    boolean;
   order:       number;

@@ -1,19 +1,23 @@
 import React from 'react';
-import { ArrowUpRight, ShieldAlert, Clock, Layers } from 'lucide-react';
+import { ArrowUpRight, ShieldAlert, Clock, Layers, GraduationCap } from 'lucide-react';
 import { siteContent } from '../data/content';
+import type { Project } from '../types';
 import { sound } from '../utils/audio';
 import { useScrollReveal } from '../hooks/useScrollReveal';
 
 interface CasesSectionProps {
   theme?: 'dark' | 'light';
+  onOpenProject?: (project: Project) => void;
 }
 
-export const CasesSection: React.FC<CasesSectionProps> = ({ theme = 'dark' }) => {
+export const CasesSection: React.FC<CasesSectionProps> = ({ theme = 'dark', onOpenProject }) => {
   const [activeProjectId, setActiveProjectId] = React.useState<string | null>(null);
   const { ref: revealRef, isVisible } = useScrollReveal();
 
-  // Only display the projects (TriageSphere and Novellier)
-  const caseProjects = siteContent.projects.filter(p => p.id === 'triagesphere' || p.id === 'novellier');
+  // Display all flagship projects ordered sequentially (TriageSphere, AUREVÉ, Novellier)
+  const caseProjects = [...siteContent.projects]
+    .filter((p) => p.flagship)
+    .sort((a, b) => a.order - b.order);
 
   return (
     <section id="cases" className="py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-slate-200/60 dark:border-[var(--border)] z-10 relative">
@@ -33,30 +37,37 @@ export const CasesSection: React.FC<CasesSectionProps> = ({ theme = 'dark' }) =>
               style={{ backgroundColor: theme === 'dark' ? '#F1F95A' : '#FF5555' }}
             />
             <p className={`text-slate-700 dark:text-zinc-200 font-medium text-sm sm:text-base max-w-xl scroll-reveal scroll-reveal-delay-2 ${isVisible ? 'is-revealed' : ''}`}>
-              Autonomous AI triage platforms and headless luxury commerce systems designed to eliminate friction.
+              Autonomous AI triage platforms, personalized luxury gifting systems, and headless commerce architectures designed to eliminate friction. Click any case to inspect full architecture.
             </p>
           </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
         {caseProjects.map((project) => {
           const isProjectActive = activeProjectId === project.id;
+          const chipBlock = project.departments
+            ? { label: '5 Active Departments:', items: project.departments }
+            : project.modules;
+
           return (
             <div
               key={project.id}
               onClick={() => {
                 sound.playClick();
-                setActiveProjectId(prev => prev === project.id ? null : project.id);
+                setActiveProjectId(project.id);
+                if (onOpenProject) {
+                  onOpenProject(project);
+                }
               }}
-              className="spotlight-card rounded-3xl p-8 border border-[var(--border)] bg-[var(--surface)] flex flex-col justify-between cursor-pointer group transition-all"
+              className="spotlight-card rounded-3xl p-7 sm:p-8 border border-[var(--border)] bg-[var(--surface)] flex flex-col justify-between cursor-pointer group transition-all"
               style={{
                 borderColor: isProjectActive ? (theme === 'dark' ? '#F1F95A' : '#FF5555') : undefined,
               }}
             >
               <div>
                 {/* Header Badge */}
-                <div className="flex items-center justify-between mb-6">
+                <div className="flex items-center justify-between gap-2 mb-6">
                   {project.status === 'RESOLVED' ? (
                     <span 
                       className="text-[10px] font-mono font-bold px-3 py-1 rounded-full border"
@@ -74,11 +85,15 @@ export const CasesSection: React.FC<CasesSectionProps> = ({ theme = 'dark' }) =>
                     </span>
                   )}
 
-                  {project.sla && (
+                  {project.sla ? (
                     <span className="text-[10px] font-mono text-[#FF5555] flex items-center gap-1 font-semibold">
                       <Clock size={12} /> SLA: {project.sla.responseTime}
                     </span>
-                  )}
+                  ) : project.badgeText ? (
+                    <span className="text-[10px] font-mono text-[#5332C9] dark:text-[#B8A6FF] flex items-center gap-1 font-semibold">
+                      <GraduationCap size={12} /> {project.badgeText}
+                    </span>
+                  ) : null}
                 </div>
 
                 {/* Title & Subtitle */}
@@ -102,14 +117,14 @@ export const CasesSection: React.FC<CasesSectionProps> = ({ theme = 'dark' }) =>
                   {project.summary}
                 </p>
 
-              {/* Department Chips */}
-              {project.departments && (
+              {/* Department / Architecture Chips */}
+              {chipBlock && (
                 <div className="mb-6 p-4 rounded-2xl bg-white/70 dark:bg-[var(--bg)] border border-slate-200 dark:border-[var(--border)]">
                   <div className="text-[10px] font-mono text-[var(--muted)] uppercase tracking-wider mb-2 flex items-center gap-1 font-semibold">
-                    <Layers size={12} /> 5 Active Departments:
+                    <Layers size={12} /> {chipBlock.label}
                   </div>
                   <div className="flex flex-wrap gap-1.5">
-                    {project.departments.map((d, i) => (
+                    {chipBlock.items.map((d, i) => (
                       <span key={i} className="text-[10px] font-mono px-2.5 py-1 rounded-lg bg-white dark:bg-[var(--surface)] text-slate-800 dark:text-[var(--text)] border border-slate-200 dark:border-[var(--border)] shadow-xs">
                         {d}
                       </span>
@@ -120,7 +135,7 @@ export const CasesSection: React.FC<CasesSectionProps> = ({ theme = 'dark' }) =>
             </div>
 
             {/* Footer with Tags and Action Link */}
-            <div className="pt-6 border-t border-[var(--border)] flex items-center justify-between">
+            <div className="pt-6 border-t border-[var(--border)] flex items-center justify-between gap-2">
               <div className="flex flex-wrap gap-1.5">
                 {project.tags.slice(0, 3).map((t, i) => (
                   <span key={i} className="text-[9px] font-mono px-2 py-0.5 rounded bg-[var(--bg)] text-[var(--muted)]">
@@ -138,14 +153,14 @@ export const CasesSection: React.FC<CasesSectionProps> = ({ theme = 'dark' }) =>
                     e.stopPropagation();
                     sound.playClick();
                   }}
-                  className="inline-flex items-center gap-1 text-xs font-mono font-bold hover:underline"
+                  className="inline-flex items-center gap-1 text-xs font-mono font-bold hover:underline shrink-0"
                   style={{ color: theme === 'dark' ? '#F1F95A' : '#FF5555' }}
                 >
                   <span>{project.links[0].label}</span>
                   <ArrowUpRight size={14} />
                 </a>
               ) : (
-                <span className="text-[10px] font-mono text-[var(--muted)] italic">
+                <span className="text-[10px] font-mono text-[var(--muted)] italic shrink-0">
                   Architecture In Progress
                 </span>
               )}
